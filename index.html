@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>বন্ধু AI</title><style>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#15803d"><link rel="icon" href="icon.png"><title>বন্ধু AI</title><style>
 :root{--bg:#f8fafc;--card:#ffffff;--text:#111827;--head1:#14532d;--head2:#15803d;--accent:#15803d;--bar:#ffffff}
 .themes{display:flex;gap:8px;padding:8px 14px;justify-content:center}
 .themes button{width:26px;height:26px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.35);cursor:pointer}
@@ -49,7 +49,7 @@ textarea{flex:1;padding:12px;border-radius:22px;border:1px solid #334155;backgro
 <script>
 const $=id=>document.getElementById(id);let imgData=null,imgType=null,history=[],rec=null,chunks=[],recording=false;
 $('key').value=localStorage.getItem('gemini_key')||'';
-
+if(!$('key').value)$('keybox').open=true;
 function saveKey(){localStorage.setItem('gemini_key',$('key').value.trim());$('status').textContent='চাবি সেভ হয়েছে';}
 const bn2en=s=>s.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
 const en2bn=s=>String(s).replace(/[0-9]/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
@@ -69,10 +69,12 @@ function localAnswer(q){
  return null;
 }
 async function gemini(prompt){
+ const key=($('key').value||localStorage.getItem('gemini_key')||'').trim();
+ if(!key) throw new Error('আগে চাবি বসাও');
  const parts=[{text:prompt}];
  if(imgData)parts.push({inline_data:{mime_type:imgType,data:imgData}});
  history.push({role:'user',parts:parts});
- const url='https://bondhu-api.rafirafsan0172.workers.dev/';
+ const url='https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key='+encodeURIComponent(key);
  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
   systemInstruction:{parts:[{text:'তুমি Bondhu AI, সব ভাষায় তোমার নাম Bondhu AI, নামটা অনুবাদ করবে না। ব্যবহারকারী যে ভাষায় প্রশ্ন করেছে, ঠিক সেই ভাষায় ছোট ও সরাসরি উত্তর দাও। বাড়তি কথা, ভূমিকা, এটা নয় ওটা নয় ধরনের কথা বলবে না। ঘটনা, ইতিহাস বা জায়গা সম্পর্কে প্রশ্ন হলে কবে, কোথায়, কী হয়েছিল, কেন হয়েছিল পরিষ্কার করে বলো। ছবি দিলে ছবি দেখে উত্তর দাও। নিশ্চিত না হলে বানিয়ে বলবে না, বলবে নিশ্চিত নই।'}]},
   contents:history.slice(-12),
@@ -221,4 +223,4 @@ setBtn('⬇ Download chat',function(){var t=document.getElementById('chat').inne
 var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download='bondhu_ai_chat.txt';a.click();});
 setBtn('🗑 Remove API Key',function(){localStorage.removeItem('gemini_key');document.getElementById('key').value='';alert('API Key removed');});
 </script>
-</body></html>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script></body></html>

@@ -1,1 +1,20 @@
-{"name": "Bondhu AI", "short_name": "Bondhu AI", "start_url": ".", "display": "standalone", "background_color": "#ffffff", "theme_color": "#15803d", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}
+{
+  "name": "Bondhu AI",
+  "short_name": "Bondhu AI",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#15803d",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "description": "Bondhu AI - Bangla AI assistant",
+  "id": "./",
+  "scope": "./",
+  "lang": "bn"
+}
