@@ -1,0 +1,226 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>বন্ধু AI</title><style>
+:root{--bg:#f8fafc;--card:#ffffff;--text:#111827;--head1:#14532d;--head2:#15803d;--accent:#15803d;--bar:#ffffff}
+.themes{display:flex;gap:8px;padding:8px 14px;justify-content:center}
+.themes button{width:26px;height:26px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.35);cursor:pointer}
+
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:0;background:var(--bg);color:var(--text)}
+header{width:100%;position:sticky;top:0;background:linear-gradient(135deg,var(--head1),var(--head2));padding:14px 16px;display:flex;align-items:center;gap:12px;z-index:5;box-shadow:0 2px 12px rgba(0,0,0,.4)}
+.avatar{width:44px;height:44px;border-radius:50%;background:#fff;color:#14532d;font-size:24px;display:flex;align-items:center;justify-content:center}
+header h1{font-size:20px;margin:0;color:#fff}.sub{font-size:12px;color:#bbf7d0}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;margin-right:4px}
+main{padding:14px 14px 150px;max-width:700px;margin:auto}
+details{background:var(--card);border-radius:14px;padding:10px 14px;margin-bottom:12px}summary{color:#86efac;font-weight:bold}
+input[type=password]{width:100%;padding:12px;border-radius:10px;border:1px solid #334155;background:var(--bg);color:var(--text);font-size:16px;margin:8px 0}
+details button{width:100%;padding:12px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:bold;font-size:16px;margin:4px 0}
+.welcome{background:var(--card);border-radius:16px;padding:16px;text-align:center;margin-bottom:14px}.welcome .big{font-size:40px}
+#chat{display:flex;flex-direction:column;gap:10px}
+.q{align-self:flex-end;background:var(--accent);color:#fff;padding:10px 14px;border-radius:18px 18px 4px 18px;max-width:85%;line-height:1.55}
+.a{align-self:flex-start;background:var(--card);padding:10px 14px;border-radius:18px 18px 18px 4px;max-width:85%;line-height:1.6}
+#preview img{max-width:150px;border-radius:12px;display:block;margin:8px 0}
+#preview button{background:#b91c1c;color:#fff;border:0;padding:10px 14px;border-radius:10px;font-weight:bold}
+footer{position:fixed;bottom:0;left:0;right:0;background:var(--bar);padding:10px;border-top:1px solid #1f2937}
+.bar{max-width:700px;margin:auto;display:flex;gap:8px;align-items:flex-end}
+textarea{flex:1;padding:12px;border-radius:22px;border:1px solid #334155;background:var(--card);color:var(--text);font-size:17px;resize:none;font-family:inherit}
+.icon{width:48px;height:48px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:21px;flex:none;cursor:pointer}
+.send{background:var(--accent);color:#fff;border:0}
+</style></head><body>
+<header><button onclick="toggleSettings()" style="background:rgba(255,255,255,.2);border:0;color:#fff;font-size:22px;width:44px;height:44px;border-radius:50%">☰</button><div class="avatar" style="background:transparent"><svg width="42" height="42" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset=".55" stop-color="#16a34a"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs><path d="M50 4 C56 34 66 44 96 50 C66 56 56 66 50 96 C44 66 34 56 4 50 C34 44 44 34 50 4Z" fill="url(#g)"/><circle cx="50" cy="50" r="9" fill="#fff"/></svg></div><div><h1 id="topic">Bondhu AI</h1><div class="sub"><span class="dot"></span>Ask anything</div></div></header><div id="settings" style="display:none;background:var(--card);color:var(--text);padding:14px"><b>Settings</b><div style="margin:10px 0">Choose a color and save:</div><div id="setColors" style="display:flex;gap:10px;align-items:center"></div></div>
+<div class="themes" id="themes"></div><main>
+<details id="keybox"><summary>🔑 API Key & Connection</summary>
+<input id="key" type="password" placeholder="Paste your Gemini API Key here">
+<button onclick="saveKey()">Save Key</button>
+<button onclick="testAI()">Test Connection</button>
+<button style="background:#fff;color:#111;border:1px solid #ccc" onclick="alert('আসল Gmail লগইন এই ফাইলে হবে না, আসল অ্যাপ বানালে চালু হবে। এখন চাবি দিয়েই চলবে।')">G&nbsp; Login with Gmail</button>
+<div id="status"></div></details>
+<div class="welcome" id="welcome"></div>
+<div id="chat"></div><div id="preview"></div>
+</main>
+<footer><div class="bar">
+
+<label class="icon" title="ছবি দাও"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><input id="img" type="file" accept="image/*" style="display:none" onchange="pickImg(event)"></label>
+<textarea id="q" rows="1" placeholder="Ask anything..."></textarea>
+<input id="aud" type="file" accept="audio/*" capture style="display:none" onchange="pickAudio(event)">
+<span id="voiceBtns" style="display:flex;gap:8px;align-items:center">
+<label class="icon" for="aud" title="মুখে বলো"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg></label>
+<label for="aud" style="background:#111;color:#fff;border-radius:24px;padding:13px 18px;font-weight:bold;font-size:17px;cursor:pointer;white-space:nowrap">||| Speak</label>
+</span>
+<button id="sendBtn" class="icon" style="display:none;background:#111;color:#fff;border:0" onclick="ask()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+</div></footer>
+<script>
+const $=id=>document.getElementById(id);let imgData=null,imgType=null,history=[],rec=null,chunks=[],recording=false;
+$('key').value=localStorage.getItem('gemini_key')||'';
+if(!$('key').value)$('keybox').open=true;
+function saveKey(){localStorage.setItem('gemini_key',$('key').value.trim());$('status').textContent='চাবি সেভ হয়েছে';}
+const bn2en=s=>s.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
+const en2bn=s=>String(s).replace(/[0-9]/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function fmt(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}
+const facts={'জাতীয় ফুল':'বাংলাদেশের জাতীয় ফুল শাপলা।','জাতীয় ফুল':'বাংলাদেশের জাতীয় ফুল শাপলা।','জাতীয় ফল':'বাংলাদেশের জাতীয় ফল কাঁঠাল।','জাতীয় পাখি':'বাংলাদেশের জাতীয় পাখি দোয়েল।','জাতীয় পশু':'বাংলাদেশের জাতীয় পশু রয়েল বেঙ্গল টাইগার।','জাতীয় মাছ':'বাংলাদেশের জাতীয় মাছ ইলিশ।','জাতীয় গাছ':'বাংলাদেশের জাতীয় গাছ আম গাছ।','রাজধানী':'বাংলাদেশের রাজধানী ঢাকা।','মুদ্রা':'বাংলাদেশের মুদ্রা টাকা।','স্বাধীনতা দিবস':'বাংলাদেশের স্বাধীনতা দিবস ২৬ মার্চ।','বিজয় দিবস':'বাংলাদেশের বিজয় দিবস ১৬ ডিসেম্বর।','ভাষা দিবস':'ভাষা দিবস ২১ ফেব্রুয়ারি।'};
+function localAnswer(q){
+ for(const k in facts) if(q.includes(k)) return facts[k];
+ const s=bn2en(q);
+ let m=s.match(/(\d+(?:\.\d+)?)\s*টাকা.*?(\d+(?:\.\d+)?)\s*%\s*ছাড়/);
+ if(m){const p=+m[1],d=+m[2];return 'ছাড়ের পর দাম '+en2bn(Math.round(p*(100-d)/100*100)/100)+' টাকা।';}
+ m=s.match(/(\d+(?:\.\d+)?)\s*([+\-×x*\/÷])\s*(\d+(?:\.\d+)?)/);
+ if(m && !/[কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহ]/.test(s.replace(/কত|টাকা|হবে|=/g,''))){
+  let a=+m[1],b=+m[3],r;const op=m[2];
+  r=op=='+'?a+b:op=='-'?a-b:(op=='/'||op=='÷')?a/b:a*b;
+  return en2bn(a)+' '+op+' '+en2bn(b)+' = '+en2bn(Math.round(r*100)/100);}
+ return null;
+}
+async function gemini(prompt){
+ const key=($('key').value||localStorage.getItem('gemini_key')||'').trim();
+ if(!key) throw new Error('আগে চাবি বসাও');
+ const parts=[{text:prompt}];
+ if(imgData)parts.push({inline_data:{mime_type:imgType,data:imgData}});
+ history.push({role:'user',parts:parts});
+ const url='https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key='+encodeURIComponent(key);
+ const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+  systemInstruction:{parts:[{text:'তুমি Bondhu AI, সব ভাষায় তোমার নাম Bondhu AI, নামটা অনুবাদ করবে না। ব্যবহারকারী যে ভাষায় প্রশ্ন করেছে, ঠিক সেই ভাষায় ছোট ও সরাসরি উত্তর দাও। বাড়তি কথা, ভূমিকা, এটা নয় ওটা নয় ধরনের কথা বলবে না। ঘটনা, ইতিহাস বা জায়গা সম্পর্কে প্রশ্ন হলে কবে, কোথায়, কী হয়েছিল, কেন হয়েছিল পরিষ্কার করে বলো। ছবি দিলে ছবি দেখে উত্তর দাও। নিশ্চিত না হলে বানিয়ে বলবে না, বলবে নিশ্চিত নই।'}]},
+  contents:history.slice(-12),
+  generationConfig:{maxOutputTokens:600}
+ })});
+ const data=await r.json();
+ if(!r.ok){history.pop();throw new Error('এরর '+r.status+': '+((data.error&&data.error.message)||''));}
+ const ans=data.candidates[0].content.parts.map(p=>p.text||'').join('');history.push({role:'model',parts:[{text:ans}]});return ans;
+}
+async function testAI(){$('status').textContent='টেস্ট হচ্ছে...';try{$('status').textContent='✅ '+await gemini('শুধু লেখো: সংযোগ ঠিক আছে');}catch(e){$('status').textContent='❌ '+e.message;}}
+function pickImg(e){const f=e.target.files[0];if(!f)return;imgType=f.type;const rd=new FileReader();rd.onload=()=>{imgData=rd.result.split(',')[1];$('preview').innerHTML='<img src="'+rd.result+'"><button onclick="clearImg()" style="background:#b91c1c">❌ ছবি কাটো</button>';};rd.readAsDataURL(f);}
+async function voice(){
+ if(recording){rec.stop();return;}
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  rec=new MediaRecorder(stream);chunks=[];
+  rec.ondataavailable=e=>chunks.push(e.data);
+  rec.onstop=async()=>{recording=false;$('q').placeholder='প্রশ্ন লেখো';stream.getTracks().forEach(t=>t.stop());
+   const blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'});
+   const rd=new FileReader();rd.onload=async()=>{imgData=rd.result.split(',')[1];imgType=blob.type.split(';')[0];
+    $('q').value='আমি মুখে যা বললাম, প্রথমে সেটা লিখে তারপর উত্তর দাও।';await ask();};
+   rd.readAsDataURL(blob);};
+  rec.start();recording=true;$('q').placeholder='শুনছি... থামাতে আবার 🎤 চাপ দাও';
+ }catch(e){alert('মাইকের অনুমতি দিতে হবে। Chrome এর উপরে তালা/তথ্য চিহ্নে চাপ দিয়ে Microphone Allow করো।');}
+}
+function clearImg(){imgData=null;imgType=null;$('preview').innerHTML='';$('img').value='';}
+function pickAudio(e){const f=e.target.files[0];if(!f)return;imgType=f.type||'audio/mp4';const rd=new FileReader();rd.onload=async()=>{imgData=rd.result.split(',')[1];$('q').value='আমি মুখে যা বললাম, প্রথমে সেটা লিখে তারপর উত্তর দাও।';await ask('🎤 মুখে বলা প্রশ্ন');};rd.readAsDataURL(f);}
+async function ask(display){let q=$('q').value.trim();if(!q&&imgData)q='এই ছবিতে কী আছে? সংক্ষেপে বলো।';if(!q)return;
+ $('chat').innerHTML+= '<div class="q">'+esc(display||q)+'</div><div class="a">উত্তর আসছে...</div>';$('q').value='';if(window.updateBtn)updateBtn();
+ const box=$('chat').lastChild;
+ try{const local=imgData?null:localAnswer(q);const a=local||await gemini(q);box.innerHTML=fmt(a);}
+ catch(e){box.textContent='❌ '+e.message;}
+ imgData=null;$('preview').innerHTML='';$('img').value='';
+ window.scrollTo(0,document.body.scrollHeight);}
+</script><script>
+const THEMES={white:['#f8fafc','#ffffff','#111827','#14532d','#15803d','#15803d','#ffffff'],
+dark:['#0f172a','#1e293b','#e2e8f0','#14532d','#15803d','#15803d','#111827'],
+blue:['#eff6ff','#ffffff','#111827','#1e3a8a','#2563eb','#2563eb','#ffffff'],
+purple:['#f5f3ff','#ffffff','#111827','#4c1d95','#7c3aed','#7c3aed','#ffffff'],
+pink:['#fdf2f8','#ffffff','#111827','#831843','#db2777','#db2777','#ffffff'],
+orange:['#fff7ed','#ffffff','#111827','#7c2d12','#ea580c','#ea580c','#ffffff']};
+function setTheme(n){const t=THEMES[n];if(!t)return;const r=document.documentElement.style;
+['--bg','--card','--text','--head1','--head2','--accent','--bar'].forEach((k,i)=>r.setProperty(k,t[i]));
+}
+function autoTheme(){if(localStorage.getItem('savedTheme'))return;const h=new Date().getHours();setTheme(h>=6&&h<18?'white':'dark');}
+autoTheme();setInterval(autoTheme,60000);
+</script><script>
+function updateBtn(){const has=document.getElementById('q').value.trim().length>0;
+document.getElementById('voiceBtns').style.display=has?'none':'flex';
+document.getElementById('sendBtn').style.display=has?'flex':'none';}
+document.getElementById('q').addEventListener('input',updateBtn);updateBtn();
+</script>
+<style>
+.welcome{background:none!important;text-align:center;margin-top:16vh;font-size:26px;line-height:1.5}
+#chips{position:fixed;bottom:78px;left:0;right:0;display:flex;gap:8px;overflow-x:auto;padding:6px 12px}
+#chips button{flex:none;background:var(--card);color:var(--text);border:1px solid #8883;border-radius:22px;padding:11px 16px;font-size:15px}
+#themes{align-items:center}
+#saveTheme{width:auto!important;height:34px;border-radius:18px;padding:0 16px;background:var(--accent);color:#fff;font-weight:bold;border:0}
+</style>
+<div id="chips"></div>
+<script>
+var logo=document.querySelector('.avatar').innerHTML;
+document.getElementById('welcome').innerHTML='<div style="display:flex;justify-content:center;transform:scale(1.8);margin-bottom:26px">'+logo+'</div>Hi, what would you like<br>to do with Bondhu AI today?';
+var qs=[['New project','I want to start a new project, help me'],['Image','I want to ask about an image'],['Slides','Help me make slides, I will tell the topic'],['Deep Research','Research a topic in detail for me'],['Calculate','Calculate: '],['Design','Give me design ideas'],['Docs','Write a document for me'],['Study','Help me study, I will tell the subject']];
+
+var ICONS=[
+'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
+'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v3M8 21l4-2 4 2M8 12V9M12 12V7M16 12v-4"/>',
+'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',
+'<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="15.5" cy="10" r="1"/><path d="M12 21c4 0 9-2.5 9-6"/>',
+'<path d="M6 2h8l4 4v16H6z"/><path d="M14 2v4h4M9 12h6M9 16h6"/>',
+'<path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h13"/>'];
+function icon(i){return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:7px">'+ICONS[i]+'</svg>';}
+var chips=document.getElementById('chips');
+qs.forEach(function(q,i){var b=document.createElement('button');b.innerHTML=icon(i)+q[0];b.onclick=function(){document.getElementById('topic').textContent=q[0];document.getElementById('q').value=q[1];if(q[1].endsWith(': ')){document.getElementById('q').focus();updateBtn();}else ask();};chips.appendChild(b);});
+var colors=[['blue','#2563eb','নীল'],['pink','#ec4899','গোলাপি'],['purple','#7c3aed','বেগুনি'],['dark','#111827','কালো'],['white','#f8fafc','সাদা-সবুজ']];
+var pending=null, box=document.getElementById('themes');
+colors.forEach(function(c){var b=document.createElement('button');b.style.background=c[1];b.title=c[2];b.onclick=function(){pending=c[0];setTheme(c[0]);};box.appendChild(b);});
+var sv=document.createElement('button');sv.id='saveTheme';sv.textContent='Save';sv.onclick=function(){if(pending){localStorage.setItem('savedTheme',pending);box.style.display='none';}};box.appendChild(sv);
+if(!localStorage.getItem('firstSeen'))localStorage.setItem('firstSeen',Date.now());
+var saved=localStorage.getItem('savedTheme');
+if(saved){setTheme(saved);box.style.display='none';}
+else if(Date.now()-+localStorage.getItem('firstSeen')>6*3600*1000){box.style.display='none';}
+var _ask=ask;ask=function(d){document.getElementById('welcome').style.display='none';return _ask(d);};
+</script>
+
+<script>
+function toggleSettings(){var p=document.getElementById('settings');p.style.display=p.style.display=='none'?'block':'none';}
+var sc=document.getElementById('setColors'), pending2=null;
+colors.forEach(function(c){var b=document.createElement('button');b.style.cssText='width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.35);background:'+c[1];b.title=c[2];b.onclick=function(){pending2=c[0];setTheme(c[0]);};sc.appendChild(b);});
+var sv2=document.createElement('button');sv2.textContent='Save';sv2.style.cssText='height:36px;border-radius:18px;padding:0 18px;background:var(--accent);color:#fff;font-weight:bold;border:0';
+sv2.onclick=function(){if(pending2){localStorage.setItem('savedTheme',pending2);document.getElementById('themes').style.display='none';alert('Color saved');}};sc.appendChild(sv2);
+</script>
+
+<script>
+var _ask2=ask;ask=function(d){var q=document.getElementById('q').value.trim();if(q)document.getElementById('topic').textContent=q.slice(0,40);
+
+return _ask2(d);};
+</script>
+
+<script>
+var set=document.getElementById('settings');
+var th=document.getElementById('themes'); if(th) set.appendChild(th);
+var kb=document.getElementById('keybox'); if(kb) set.appendChild(kb);
+</script>
+
+<style>.tools{margin-top:8px;display:flex;gap:8px}.tools button{background:none;border:1px solid #8886;color:inherit;border-radius:16px;padding:5px 12px;font-size:13px}</style>
+<script>
+function ansText(btn){var c=btn.closest('.a').cloneNode(true);var t=c.querySelector('.tools');if(t)t.remove();return c.innerText.trim();}
+function copyAns(btn){navigator.clipboard.writeText(ansText(btn));btn.textContent='Copied ✓';setTimeout(function(){btn.textContent='Copy';},1500);}
+function speakAns(btn){var t=ansText(btn);var u=new SpeechSynthesisUtterance(t);u.lang=/[\u0980-\u09FF]/.test(t)?'bn-BD':'en-US';speechSynthesis.cancel();speechSynthesis.speak(u);}
+function addTools(box){var d=document.createElement('div');d.className='tools';
+d.innerHTML='<button onclick="copyAns(this)">Copy</button><button onclick="speakAns(this)">Listen</button>';box.appendChild(d);}
+var _ask3=ask;ask=async function(d){await _ask3(d);var boxes=document.querySelectorAll('#chat .a');var last=boxes[boxes.length-1];
+if(last&&!last.querySelector('.tools'))addTools(last);
+localStorage.setItem('chatHtml',document.getElementById('chat').innerHTML);};
+var savedChat=localStorage.getItem('chatHtml');
+if(savedChat){document.getElementById('chat').innerHTML=savedChat;document.getElementById('welcome').style.display='none';}
+var set=document.getElementById('settings');
+var nb=document.createElement('button');nb.textContent='＋ New chat';
+nb.style.cssText='display:block;margin:12px 0;padding:11px 18px;border:0;border-radius:20px;background:var(--accent);color:#fff;font-weight:bold;font-size:15px';
+nb.onclick=function(){localStorage.removeItem('chatHtml');history=[];document.getElementById('chat').innerHTML='';
+document.getElementById('welcome').style.display='block';document.getElementById('topic').textContent='Bondhu AI';toggleSettings();};
+set.appendChild(nb);
+</script>
+
+<script>
+// Share button on every answer
+function shareAns(btn){var t=ansText(btn);if(navigator.share)navigator.share({text:t});else{navigator.clipboard.writeText(t);btn.textContent='Copied ✓';}}
+var _addTools=addTools;addTools=function(box){_addTools(box);var b=document.createElement('button');b.textContent='Share';b.onclick=function(){shareAns(b);};box.querySelector('.tools').appendChild(b);};
+// Listen button toggles stop
+var _speak=speakAns;speakAns=function(btn){if(speechSynthesis.speaking){speechSynthesis.cancel();btn.textContent='Listen';return;}btn.textContent='Stop';_speak(btn);};
+// Settings extras
+var set2=document.getElementById('settings');
+function setBtn(label,fn){var b=document.createElement('button');b.textContent=label;
+b.style.cssText='display:block;margin:10px 0;padding:11px 18px;border:1px solid #8886;border-radius:20px;background:var(--card);color:var(--text);font-weight:bold;font-size:15px';
+b.onclick=fn;set2.appendChild(b);return b;}
+var fs=+localStorage.getItem('fontSize')||17;
+function applyFont(){document.getElementById('chat').style.fontSize=fs+'px';localStorage.setItem('fontSize',fs);}
+setBtn('A＋ Bigger text',function(){fs=Math.min(24,fs+1);applyFont();});
+setBtn('A－ Smaller text',function(){fs=Math.max(13,fs-1);applyFont();});
+applyFont();
+setBtn('⬇ Download chat',function(){var t=document.getElementById('chat').innerText;
+var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download='bondhu_ai_chat.txt';a.click();});
+setBtn('🗑 Remove API Key',function(){localStorage.removeItem('gemini_key');document.getElementById('key').value='';alert('API Key removed');});
+</script>
+</body></html>
