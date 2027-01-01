@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#15803d"><link rel="icon" href="icon.png"><title>বন্ধু AI</title><style>
+<title>বন্ধু AI</title><style>
 :root{--bg:#f8fafc;--card:#ffffff;--text:#111827;--head1:#14532d;--head2:#15803d;--accent:#15803d;--bar:#ffffff}
 .themes{display:flex;gap:8px;padding:8px 14px;justify-content:center}
 .themes button{width:26px;height:26px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.35);cursor:pointer}
@@ -23,7 +23,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:var(--bar);padding:10px
 textarea{flex:1;padding:12px;border-radius:22px;border:1px solid #334155;background:var(--card);color:var(--text);font-size:17px;resize:none;font-family:inherit}
 .icon{width:48px;height:48px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:21px;flex:none;cursor:pointer}
 .send{background:var(--accent);color:#fff;border:0}
-</style></head><body>
+html,body{overflow-x:hidden;max-width:100vw}header{left:0;right:0}</style><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#15803d"></head><body>
 <header><button onclick="toggleSettings()" style="background:rgba(255,255,255,.2);border:0;color:#fff;font-size:22px;width:44px;height:44px;border-radius:50%">☰</button><div class="avatar" style="background:transparent"><svg width="42" height="42" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset=".55" stop-color="#16a34a"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs><path d="M50 4 C56 34 66 44 96 50 C66 56 56 66 50 96 C44 66 34 56 4 50 C34 44 44 34 50 4Z" fill="url(#g)"/><circle cx="50" cy="50" r="9" fill="#fff"/></svg></div><div><h1 id="topic">Bondhu AI</h1><div class="sub"><span class="dot"></span>Ask anything</div></div></header><div id="settings" style="display:none;background:var(--card);color:var(--text);padding:14px"><b>Settings</b><div style="margin:10px 0">Choose a color and save:</div><div id="setColors" style="display:flex;gap:10px;align-items:center"></div></div>
 <div class="themes" id="themes"></div><main>
 <details id="keybox"><summary>🔑 API Key & Connection</summary>
@@ -49,7 +49,7 @@ textarea{flex:1;padding:12px;border-radius:22px;border:1px solid #334155;backgro
 <script>
 const $=id=>document.getElementById(id);let imgData=null,imgType=null,history=[],rec=null,chunks=[],recording=false;
 $('key').value=localStorage.getItem('gemini_key')||'';
-if(!$('key').value)$('keybox').open=true;
+
 function saveKey(){localStorage.setItem('gemini_key',$('key').value.trim());$('status').textContent='চাবি সেভ হয়েছে';}
 const bn2en=s=>s.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
 const en2bn=s=>String(s).replace(/[0-9]/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
@@ -70,11 +70,10 @@ function localAnswer(q){
 }
 async function gemini(prompt){
  const key=($('key').value||localStorage.getItem('gemini_key')||'').trim();
- if(!key) throw new Error('আগে চাবি বসাও');
  const parts=[{text:prompt}];
  if(imgData)parts.push({inline_data:{mime_type:imgType,data:imgData}});
  history.push({role:'user',parts:parts});
- const url='https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key='+encodeURIComponent(key);
+ const url=key?'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key='+encodeURIComponent(key):'https://bondhu-api.rafirafsan0172.workers.dev/';
  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
   systemInstruction:{parts:[{text:'তুমি Bondhu AI, সব ভাষায় তোমার নাম Bondhu AI, নামটা অনুবাদ করবে না। ব্যবহারকারী যে ভাষায় প্রশ্ন করেছে, ঠিক সেই ভাষায় ছোট ও সরাসরি উত্তর দাও। বাড়তি কথা, ভূমিকা, এটা নয় ওটা নয় ধরনের কথা বলবে না। ঘটনা, ইতিহাস বা জায়গা সম্পর্কে প্রশ্ন হলে কবে, কোথায়, কী হয়েছিল, কেন হয়েছিল পরিষ্কার করে বলো। ছবি দিলে ছবি দেখে উত্তর দাও। নিশ্চিত না হলে বানিয়ে বলবে না, বলবে নিশ্চিত নই।'}]},
   contents:history.slice(-12),
